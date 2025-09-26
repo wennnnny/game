@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小朋友的距离测量游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', '楷体', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #ff6b6b;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .instructions {
+            color: #5d4037;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .unit-display {
+            background: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .game-area {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .objects-pool {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .objects-pool h2 {
+            color: #ff9800;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .objects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .measurement-table {
+            flex: 2;
+            min-width: 500px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .measurement-table h2 {
+            color: #2196f3;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .table-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .table-header {
+            background: #7986cb;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 8px;
+        }
+
+        .table-cell {
+            background: #e8eaf6;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .number-cell {
+            background: #f48fb1;
+            color: white;
+        }
+
+        .drop-zone {
+            border: 3px dashed #90caf9;
+            transition: all 0.3s ease;
+            min-height: 100px;
+        }
+
+        .drop-zone.hover {
+            border-color: #4caf50;
+            background: #e8f5e8;
+        }
+
+        .drop-zone.correct {
+            border-color: #4caf50;
+            background: #c8e6c9;
+        }
+
+        .drop-zone.incorrect {
+            border-color: #f44336;
+            background: #ffcdd2;
+        }
+
+        .object-item {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 3px solid #ff9800;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: all 0.3s ease;
+            font-size: 3em;
+            padding: 10px;
+        }
+
+        .object-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .object-item:active {
+            cursor: grabbing;
+        }
+
+        .object-name {
+            font-size: 0.4em;
+            margin-top: 5px;
+            color: #5d4037;
+            font-weight: bold;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        button:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #checkBtn {
+            background: #4caf50;
+        }
+
+        #checkBtn:hover {
+            background: #45a049;
+        }
+
+        #resetBtn {
+            background: #ff9800;
+        }
+
+        #resetBtn:hover {
+            background: #f57c00;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .feedback.incorrect {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .objects-pool, .measurement-table {
+                min-width: 100%;
+            }
+            
+            .table-grid {
+                grid-template-columns: 80px 1fr 1fr;
+            }
+            
+            .object-item {
+                width: 80px;
+                height: 80px;
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 小朋友的距离测量游戏</h1>
+            <div class="instructions">
+                请将物品拖拽到对应的测量位置，让两个物品之间的距离等于旁边的数字！
+            </div>
+            <div class="unit-display">
+                测量单位：📏 每个格子 = 1个测量单位
+            </div>
+        </header>
+
+        <div class="game-area">
+            <div class="objects-pool">
+                <h2>📦 物品池（可以拖拽的物品）</h2>
+                <div class="objects-grid" id="objectsGrid">
+                    <!-- 物品将通过JavaScript动态生成 -->
+                </div>
+            </div>
+
+            <div class="measurement-table">
+                <h2>📊 测量表格</h2>
+                <div class="table-grid" id="measurementTable">
+                    <div class="table-header">距离</div>
+                    <div class="table-header">第一个物品</div>
+                    <div class="table-header">第二个物品</div>
+                    <!-- 表格行将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="checkBtn">✅ 检查答案</button>
+            <button id="resetBtn">🔄 重新开始</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        // 游戏数据
+        const gameData = {
+            objects: [
+                { id: 'desk', name: '桌子', emoji: '🪑', size: 3 },
+                { id: 'chair', name: '椅子', emoji: '💺', size: 2 },
+                { id: 'apple', name: '苹果', emoji: '🍎', size: 1 },
+                { id: 'banana', name: '香蕉', emoji: '🍌', size: 2 },
+                { id: 'book', name: '书本', emoji: '📚', size: 2 },
+                { id: 'pencil', name: '铅笔', emoji: '✏️', size: 1 },
+                { id: 'ruler', name: '尺子', emoji: '📏', size: 2 },
+                { id: 'ball', name: '球', emoji: '⚽', size: 1 }
+            ],
+            measurements: [
+                { number: 3, object1: null, object2: null },
+                { number: 5, object1: null, object2: null },
+                { number: 2, object1: null, object2: null },
+                { number: 4, object1: null, object2: null },
+                { number: 6, object1: null, object2: null }
+            ],
+            currentDragObject: null
+        };
+
+        // 初始化游戏
+        function initGame() {
+            createObjects();
+            createMeasurementTable();
+            setupEventListeners();
+        }
+
+        // 创建可拖拽物品
+        function createObjects() {
+            const objectsGrid = document.getElementById('objectsGrid');
+            objectsGrid.innerHTML = '';
+
+            gameData.objects.forEach(obj => {
+                const objectElement = document.createElement('div');
+                objectElement.className = 'object-item';
+                objectElement.draggable = true;
+                objectElement.dataset.id = obj.id;
+                objectElement.dataset.size = obj.size;
+                
+                objectElement.innerHTML = `
+                    <div>${obj.emoji}</div>
+                    <div class="object-name">${obj.name}</div>
+                `;
+
+                // 拖拽事件
+                objectElement.addEventListener('dragstart', handleDragStart);
+                
+                objectsGrid.appendChild(objectElement);
+            });
+        }
+
+        // 创建测量表格
+        function createMeasurementTable() {
+            const table = document.getElementById('measurementTable');
+            
+            // 清空表格（保留表头）
+            while (table.children.length > 3) {
+                table.removeChild(table.lastChild);
+            }
+
+            // 添加测量行
+            gameData.measurements.forEach((measurement, index) => {
+                const numberCell = document.createElement('div');
+                numberCell.className = 'table-cell number-cell';
+                numberCell.textContent = measurement.number;
+
+                const dropZone1 = document.createElement('div');
+                dropZone1.className = 'table-cell drop-zone';
+                dropZone1.dataset.row = index;
+                dropZone1.dataset.type = 'object1';
+                dropZone1.textContent = measurement.object1 ? getObjectEmoji(measurement.object1) : '拖放到这里';
+
+                const dropZone2 = document.createElement('div');
+                dropZone2.className = 'table-cell drop-zone';
+                dropZone2.dataset.row = index;
+                dropZone2.dataset.type = 'object2';
+                dropZone2.textContent = measurement.object2 ? getObjectEmoji(measurement.object2) : '拖放到这里';
+
+                // 拖放事件
+                [dropZone1, dropZone2].forEach(zone => {
+                    zone.addEventListener('dragover', handleDragOver);
+                    zone.addEventListener('dragenter', handleDragEnter);
+                    zone.addEventListener('dragleave', handleDragLeave);
+                    zone.addEventListener('drop', handleDrop);
+                });
+
+                table.appendChild(numberCell);
+                table.appendChild(dropZone1);
+                table.appendChild(dropZone2);
+            });
+        }
+
+        // 拖拽开始
+        function handleDragStart(e) {
+            gameData.currentDragObject = e.target.dataset.id;
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        // 拖拽经过
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        // 拖拽进入
+        function handleDragEnter(e) {
+            e.preventDefault();
+            e.target.classList.add('hover');
+        }
+
+        // 拖拽离开
+        function handleDragLeave(e) {
+            e.target.classList.remove('hover');
+        }
+
+        // 放置物品
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('hover');
+            
+            const objectId = gameData.currentDragObject;
+            const rowIndex = parseInt(e.target.dataset.row);
+            const type = e.target.dataset.type;
+            
+            if (objectId && rowIndex >= 0) {
+                // 更新数据
+                gameData.measurements[rowIndex][type] = objectId;
+                
+                // 更新显示
+                e.target.textContent = getObjectEmoji(objectId);
+                e.target.classList.add('correct');
+                
+                // 移除其他行的相同物品（一个物品只能使用一次）
+                removeObjectFromOtherRows(objectId, rowIndex, type);
+            }
+        }
+
+        // 根据ID获取物品表情
+        function getObjectEmoji(objectId) {
+            const obj = gameData.objects.find(o => o.id === objectId);
+            return obj ? obj.emoji : '❓';
+        }
+
+        // 从其他行移除已使用的物品
+        function removeObjectFromOtherRows(objectId, currentRow, currentType) {
+            gameData.measurements.forEach((measurement, index) => {
+                if (index !== currentRow) {
+                    if (measurement.object1 === objectId) {
+                        measurement.object1 = null;
+                        updateDropZoneDisplay(index, 'object1');
+                    }
+                    if (measurement.object2 === objectId) {
+                        measurement.object2 = null;
+                        updateDropZoneDisplay(index, 'object2');
+                    }
+                }
+            });
+        }
+
+        // 更新放置区域显示
+        function updateDropZoneDisplay(rowIndex, type) {
+            const dropZones = document.querySelectorAll(`.drop-zone[data-row="${rowIndex}"][data-type="${type}"]`);
+            dropZones.forEach(zone => {
+                const measurement = gameData.measurements[rowIndex];
+                zone.textContent = measurement[type] ? getObjectEmoji(measurement[type]) : '拖放到这里';
+                zone.classList.remove('correct', 'incorrect');
+            });
+        }
+
+        // 检查答案
+        function checkAnswers() {
+            let allCorrect = true;
+            const feedback = document.getElementById('feedback');
+            
+            gameData.measurements.forEach((measurement, index) => {
+                const dropZone1 = document.querySelector(`.drop-zone[data-row="${index}"][data-type="object1"]`);
+                const dropZone2 = document.querySelector(`.drop-zone[data-row="${index}"][data-type="object2"]`);
+                
+                if (measurement.object1 && measurement.object2) {
+                    const obj1 = gameData.objects.find(o => o.id === measurement.object1);
+                    const obj2 = gameData.objects.find(o => o.id === measurement.object2);
+                    
+                    // 计算距离（物品大小之和除以2，加上中间的空格）
+                    const distance = Math.abs(obj1.size + obj2.size) / 2 + measurement.number;
+                    const expectedDistance = measurement.number;
+                    
+                    const isCorrect = Math.abs(distance - expectedDistance) <= 1; // 允许1个单位的误差
+                    
+                    if (isCorrect) {
+                        dropZone1.classList.add('correct');
+                        dropZone2.classList.add('correct');
+                        dropZone1.classList.remove('incorrect');
+                        dropZone2.classList.remove('incorrect');
+                    } else {
+                        dropZone1.classList.add('incorrect');
+                        dropZone2.classList.add('incorrect');
+                        dropZone1.classList.remove('correct');
+                        dropZone2.classList.remove('correct');
+                        allCorrect = false;
+                    }
+                } else {
+                    allCorrect = false;
+                }
+            });
+            
+            if (allCorrect) {
+                feedback.textContent = '🎉 太棒了！所有测量都正确！';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = '💡 还有一些测量不正确，再检查一下哦！';
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        // 重新开始游戏
+        function resetGame() {
+            gameData.measurements.forEach(measurement => {
+                measurement.object1 = null;
+                measurement.object2 = null;
+            });
+            
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            
+            createMeasurementTable();
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            document.getElementById('checkBtn').addEventListener('click', checkAnswers);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+        }
+
+        // 页面加载完成后初始化游戏
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
